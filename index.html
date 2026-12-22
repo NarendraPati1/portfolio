@@ -1620,11 +1620,24 @@ function pick(p){
  if(!on)return null;
  var b=ball(p.x,p.y,4);b.tr=11;scoop(p.x,p.y,16,4);burst(p.x,p.y,6,1.5);balls.push(b);if(balls.length>30)balls.shift();return b}
 sec.addEventListener('pointerdown',function(e){if(e.button>0)return;var p=pos(e);ptr={x:p.x,y:p.y,vx:0,vy:0,t:e.timeStamp};
- held=pick(p);if(held){held.on=null;held.gx=held.man?held.x-p.x:0;held.gy=held.man?held.y-p.y:0;e.preventDefault();e.stopPropagation()}},true);
+ if(hov){hov=false;if(!hits(held,p))held=pick(p)}else held=pick(p);if(held){held.on=null;held.gx=held.man?held.x-p.x:0;held.gy=held.man?held.y-p.y:0;e.preventDefault();e.stopPropagation()}},true);
 addEventListener('pointermove',function(e){var p=pos(e),dt=Math.max(8,e.timeStamp-ptr.t);
  ptr.vx=ptr.vx*.5+(p.x-ptr.x)/dt*8;ptr.vy=ptr.vy*.5+(p.y-ptr.y)/dt*8;ptr.x=p.x;ptr.y=p.y;ptr.t=e.timeStamp;
  if(!held&&Math.hypot(ptr.vx,ptr.vy)>6){var got=scoop(p.x,p.y,10,1.2);if(got>3)burst(p.x,p.y-6,2,2)}},{passive:true});
-function drop(e){if(!held)return;var b=held;held=null;
+/* moving the mouse through snow rolls a ball; lifting the cursor away leaves it there */
+var hov=false,rubbed=0,freeAt=0;
+function snowUnder(p){return ledges.some(function(l){var tp=top(l,p.x);return tp!==null&&l.y-tp>2&&p.y>=tp-12&&p.y<=l.y+4})}
+function letGo(t){if(!hov)return;var b=held;held=null;hov=false;rubbed=0;freeAt=t+350;if(b){b.vx=b.vy=0}}
+addEventListener('pointermove',function(e){
+ if(e.pointerType!=='mouse'||e.buttons)return;var p=pos(e);
+ if(hov){var s=surface(p.x,p.y);if(s===null||p.y<s-held.r*2-30||p.x<0||p.x>W||p.y>H)letGo(e.timeStamp);return}
+ if(held||e.timeStamp<freeAt||!snowUnder(p)){rubbed=0;return}
+ rubbed+=Math.min(12,Math.hypot(ptr.vx,ptr.vy));if(rubbed<30)return;
+ var b=null;for(var i=balls.length-1;i>=0;i--){var o=balls[i];if(!o.man&&!o.on&&!childOf(o)&&hits(o,p)){b=o;break}}
+ if(!b)b=pick(p);
+ if(b&&!b.man&&!b.on&&!childOf(b)){held=b;hov=true;b.gx=b.gy=0}},{passive:true});
+document.documentElement.addEventListener('mouseleave',function(e){letGo(e.timeStamp)});
+function drop(e){if(!held)return;var b=held;held=null;hov=false;freeAt=e.timeStamp+350;
  var still=e.timeStamp-ptr.t>80,vx=still?0:Math.max(-22,Math.min(22,ptr.vx)),vy=still?0:Math.max(-22,Math.min(22,ptr.vy));
  var o=!b.man&&Math.hypot(vx,vy)<9&&seat(b);
  if(o)place(b,o);else{b.vx=vx;b.vy=vy}}

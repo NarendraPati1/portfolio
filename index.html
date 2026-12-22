@@ -27,7 +27,7 @@ section{position:relative;box-sizing:border-box;padding:120px clamp(20px,4vw,56p
 #loader .l{width:min(280px,60vw);height:1px;background:var(--line);overflow:hidden}
 #loader .l i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
 /* hero */
-#hero{min-height:max(700px,100svh);display:flex;flex-direction:column;justify-content:space-between;padding:36px clamp(20px,4vw,56px) 44px;overflow:hidden;background:var(--bg)}
+#hero{min-height:max(560px,100svh);display:flex;flex-direction:column;justify-content:space-between;padding:36px clamp(20px,4vw,56px) 44px;overflow:hidden;background:var(--bg)}
 .m{will-change:transform}
 .breathe{animation:br 9s ease-in-out infinite alternate}
 @keyframes br{to{transform:translate3d(-2%,3%,0) scale(1.06)}}
@@ -592,6 +592,71 @@ body:not(.go) .gramo{opacity:0;pointer-events:none}
 @media (min-width:861px){.wk{padding-top:40px;padding-bottom:40px}.pr{padding:clamp(14px,3.8svh,48px) 0}.pt{font-size:clamp(28px,min(4.4vw,7svh),64px)}}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono&display=swap" rel="stylesheet">
+<style>
+/* ===== responsive: tablets, phones, landscape ===== */
+@media (max-width:860px){
+ header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 16px}
+ header nav.mono{grid-row:2;grid-column:1/-1;justify-content:space-between;gap:8px;font-size:10.5px;letter-spacing:.02em}
+ .gslot{width:44px}
+ .gramo{width:44px;height:44px}
+ /* project list scrolls with the page, not inside a box */
+ #work{height:auto;min-height:100svh}
+ .wk{height:auto;min-height:100svh;overflow:visible;padding-top:88px}
+ #achievements,#chess{padding-top:88px}
+}
+@media (max-height:620px){
+ #work{height:auto;min-height:100svh}
+ .wk{height:auto;min-height:100svh;overflow:visible}
+}
+@media (max-width:760px){
+ h1{font-size:clamp(40px,14vw,110px)}
+ /* wheel hugs the left edge, role text sits beside it */
+ .stage{height:clamp(460px,88svh,640px)}
+ .wsvg{left:calc(48px - 173.85cqh)}
+ .ind{display:block;left:48px;width:50px}
+ .xtxt{left:112px;right:16px;top:0;bottom:0;height:auto}
+ .xn{font-size:clamp(30px,10.5cqw,56px)!important}
+ .xd{font-size:12px;letter-spacing:.1em}
+ .xr{font-size:18px}
+ #contact{min-height:100svh}
+}
+@media (max-width:600px){
+ .agrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .acard,.acard:first-child{padding:24px 14px 28px}
+ .acard:nth-child(odd){border-left:0;padding-left:0}
+ .acard:nth-child(n+3){border-top:1px solid #292929}
+ .acard:nth-child(2){border-left:1px solid #292929}
+ .acard:nth-child(4){border-left:1px solid #292929}
+ .anum{font-size:clamp(40px,12vw,56px);margin:18px 0 12px}
+ .al{font-size:11px;letter-spacing:.1em}
+ .cll{flex-wrap:wrap;gap:10px}
+ .cll>span{flex-basis:100%}
+}
+@media (max-width:359px){
+ header nav.mono{display:grid;grid-template-columns:auto auto;justify-content:space-between}
+ .cmeta span{font-size:11px}
+}
+/* phones held sideways */
+@media (orientation:landscape) and (max-height:500px){
+ #hero{min-height:100svh;padding-top:20px;padding-bottom:20px}
+ .heroRow{margin-top:auto}
+ h1{font-size:clamp(40px,min(11vw,19vh),110px)}
+ .kick{margin-bottom:12px}
+ .stage{height:100svh}
+ .xn{font-size:clamp(36px,7cqw,64px)!important}
+ .xr{font-size:20px}
+ #achievements{padding-top:32px;padding-bottom:32px}
+ #achievements .tl-h{margin:12px 0 24px}
+ #chess{padding-top:24px;padding-bottom:24px}
+ .chwrap{grid-template-columns:auto minmax(0,360px);gap:28px}
+ .cbw{width:calc(100svh - 48px)}
+ #contact{min-height:100svh;padding-top:48px;padding-bottom:24px}
+ #contact h2{font-size:clamp(36px,11vh,56px)}
+ #contact .cw{gap:24px}
+ .foot{margin-top:16px}
+ #hero,#work .wk,#achievements,#chess,#contact{padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}
+}
+</style>
 </head>
 <body>
 <div id="loader"><div class="n">NP</div><div class="l"><i></i></div></div>
@@ -928,7 +993,8 @@ function room(dir){return dir>0?inner.scrollHeight-inner.clientHeight-inner.scro
 function pinned(){var y=scrollY,P=wkTop();return y>=P-6&&y<=P+30}
 function inCareer(){var y=scrollY,Cr=careerTop(),Ach=achievementsTop();return y>=Cr-30&&y<Ach-30}
 function zone(){var y=scrollY;return y>=wkTop()-6&&y<=abs(contactEl())+30}
-function decide(dir){var y=scrollY,P=wkTop(),Cr=careerTop(),Ach=achievementsTop(),near=30;
+var compact=matchMedia('(max-width:860px),(max-height:620px)');
+function decide(dir){if(compact.matches)return false;var y=scrollY,P=wkTop(),Cr=careerTop(),Ach=achievementsTop(),near=30;
  var chs=chessEl(),Ch=abs(chs),Ct=abs(contactEl());
  if(dir>0){
   /* achievements -> chess -> contact */
@@ -995,7 +1061,7 @@ $$('a[href="#experience"]').forEach(function(a){a.addEventListener('click',funct
 /* if momentum or a resize leaves a screen slightly off-centre, finish the move once scrolling stops */
 var idle=0,held=false;
 function settle(){
- if(busy||held){return}
+ if(busy||held||compact.matches){return}
  var y=scrollY,near=innerHeight*.22,list=[0,wkTop(),careerTop()];
  [ach,chessEl(),contactEl()].forEach(function(el){if(el&&el.offsetHeight<=innerHeight+2)list.push(abs(el))});
  for(var i=0;i<list.length;i++){var d=Math.abs(y-list[i]);if(d>1&&d<near){go(list[i],450);return}}}
@@ -1203,7 +1269,7 @@ btn.addEventListener('click',function(e){if(e.detail===0)toggle()});
 
 /* dragging: the gramophone itself, or the panel header */
 var X=0,Y=0,docked=true;
-function dock(){var pad=Math.max(20,Math.min(56,innerWidth*.04));X=innerWidth-pad-root.offsetWidth;Y=53-root.offsetHeight/2}
+function dock(){var pad=Math.max(20,Math.min(56,innerWidth*.04));X=innerWidth-pad-root.offsetWidth;var g=document.querySelector('.gslot').getBoundingClientRect();Y=g.top+scrollY+g.height/2-root.offsetHeight/2}
 dock();
 function clamp(){X=Math.max(8,Math.min(innerWidth-root.offsetWidth-8,X));Y=Math.max(8,Math.min(innerHeight-root.offsetHeight-8,Y))}
 function move(){clamp();root.style.transform='translate3d('+X+'px,'+Y+'px,0)'}
